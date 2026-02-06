@@ -1,65 +1,129 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import dynamic from "next/dynamic";
+import { circuits } from "@/data/circuits";
+import { Circuit } from "@/data/circuits";
+import CircuitList from "@/components/CircuitList";
+
+const CircuitMap = dynamic(() => import("@/components/CircuitMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full items-center justify-center rounded-xl bg-gray-900/50">
+      <div className="flex flex-col items-center gap-3">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-red-600 border-t-transparent" />
+        <p className="text-sm text-gray-400">Loading circuit map…</p>
+      </div>
+    </div>
+  ),
+});
 
 export default function Home() {
+  const [selectedCircuit, setSelectedCircuit] = useState<Circuit | null>(null);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex h-screen flex-col bg-[#0a0a0f] text-white">
+      {/* Header */}
+      <header className="flex shrink-0 items-center justify-between border-b border-white/10 px-6 py-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-600 text-sm font-black">
+            F1
+          </div>
+          <div>
+            <h1 className="text-lg font-bold tracking-tight">
+              F1 Live Circuits
+            </h1>
+            <p className="text-xs text-gray-500">
+              2026 Season — {circuits.length} Grand Prix
+            </p>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+        <div className="flex items-center gap-2 text-xs text-gray-500">
+          <span className="inline-block h-2 w-2 rounded-full bg-green-500" />
+          Live Tracking
+        </div>
+      </header>
+
+      {/* Main */}
+      <div className="flex min-h-0 flex-1">
+        {/* Sidebar */}
+        <aside className="flex w-80 shrink-0 flex-col border-r border-white/10">
+          <div className="border-b border-white/10 px-4 py-3">
+            <h2 className="text-sm font-semibold text-gray-300">
+              Race Calendar
+            </h2>
+          </div>
+          <div className="flex-1 overflow-y-auto p-2">
+            <CircuitList
+              circuits={circuits}
+              selectedCircuit={selectedCircuit}
+              onCircuitSelect={setSelectedCircuit}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+          </div>
+        </aside>
+
+        {/* Map Area */}
+        <main className="relative flex min-w-0 flex-1 flex-col">
+          <div className="flex-1 p-3">
+            <CircuitMap
+              circuits={circuits}
+              selectedCircuit={selectedCircuit}
+              onCircuitSelect={setSelectedCircuit}
+            />
+          </div>
+
+          {/* Circuit Detail Card */}
+          {selectedCircuit && (
+            <div className="absolute bottom-6 left-6 z-1000 w-80 rounded-xl border border-white/10 bg-[#0a0a0f]/90 p-5 shadow-2xl backdrop-blur-md">
+              <button
+                onClick={() => setSelectedCircuit(null)}
+                className="absolute right-3 top-3 text-gray-500 hover:text-white"
+              >
+                ✕
+              </button>
+              <p className="text-xs font-bold uppercase tracking-widest text-red-500">
+                Round {selectedCircuit.round}
+              </p>
+              <h3 className="mt-1 text-lg font-bold">{selectedCircuit.name}</h3>
+              <p className="text-sm text-gray-400">
+                {selectedCircuit.location}, {selectedCircuit.country}
+              </p>
+
+              <div className="mt-4 grid grid-cols-3 gap-3">
+                <div className="rounded-lg bg-white/5 p-2.5 text-center">
+                  <p className="text-xs text-gray-500">Date</p>
+                  <p className="mt-0.5 text-sm font-semibold">
+                    {new Date(selectedCircuit.date).toLocaleDateString(
+                      "en-US",
+                      {
+                        month: "short",
+                        day: "numeric",
+                      },
+                    )}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-white/5 p-2.5 text-center">
+                  <p className="text-xs text-gray-500">Laps</p>
+                  <p className="mt-0.5 text-sm font-semibold">
+                    {selectedCircuit.laps}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-white/5 p-2.5 text-center">
+                  <p className="text-xs text-gray-500">Length</p>
+                  <p className="mt-0.5 text-sm font-semibold">
+                    {selectedCircuit.circuitLength}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-3 rounded-lg bg-white/5 px-3 py-2 text-xs text-gray-400">
+                📍 GPS: {selectedCircuit.lat.toFixed(4)}°,{" "}
+                {selectedCircuit.lng.toFixed(4)}°
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
