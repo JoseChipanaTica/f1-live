@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { circuits } from "@/data/circuits";
 import { Circuit } from "@/data/circuits";
 import CircuitList from "@/components/CircuitList";
@@ -39,6 +40,15 @@ export default function Home() {
           </div>
         </div>
         <div className="flex items-center gap-2 text-xs text-gray-500">
+          <nav className="flex items-center gap-4 text-sm mr-4">
+            <span className="text-red-500 font-semibold">Circuits</span>
+            <Link
+              href="/standings"
+              className="text-gray-400 transition-colors hover:text-white"
+            >
+              Standings
+            </Link>
+          </nav>
           <span className="inline-block h-2 w-2 rounded-full bg-green-500" />
           Live Tracking
         </div>
